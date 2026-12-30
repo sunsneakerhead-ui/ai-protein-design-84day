@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI 蛋白质设计 84 天保姆级实战计划（T4 溶菌酶热稳定性优化）在线进度打卡看板" />
+  <title>AI 蛋白质设计 84 天实战打卡看板</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --secondary: #f1f5f9;
+      --secondary-fg: #334155;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-fg: #ffffff;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --code-bg: #f1f5f9;
+      --code-fg: #0f172a;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --secondary: #1e293b;
+      --secondary-fg: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-fg: #ffffff;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --code-bg: #1e293b;
+      --code-fg: #e2e8f0;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 20px 14px 48px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--secondary); color: var(--secondary-fg); }
+    .pill-primary { background: rgba(37, 99, 235, 0.12); color: var(--primary); }
+    .pill-success { background: var(--success-bg); color: var(--success); }
+    .pill-warn { background: var(--warning-bg); color: var(--warning); }
+    h1 { margin: 0 0 6px; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); max-width: 680px; }
+    .stats-box { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .stat-pct { font-size: 28px; font-weight: 800; color: var(--primary); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 500; padding: 6px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { background: var(--secondary); border-color: var(--muted); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .save-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 10px; background: var(--success-bg);
+      border: 1px solid rgba(16, 185, 129, 0.25); font-size: 12px; color: var(--success); margin-top: 12px;
+    }
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: var(--secondary); overflow: hidden; margin-top: 14px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.3s ease; }
+
+    .heatmap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 10px; }
+    @media (max-width: 720px) {
+      .heatmap { grid-template-columns: repeat(6, 1fr); }
+      .stats-box { align-items: flex-start; width: 100%; }
+    }
+    .hm-cell {
+      padding: 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg);
+      cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .hm-cell:hover, .hm-cell.active { border-color: var(--primary); background: var(--secondary); }
+    .hm-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--fg); }
+    .hm-top span:last-child { color: var(--muted); font-weight: 500; }
+    .hm-bar { height: 5px; border-radius: 999px; background: var(--border); margin-top: 5px; overflow: hidden; }
+    .hm-bar-fill { height: 100%; border-radius: 999px; }
+
+    .bookmarks { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .bm-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .bm-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bm-item { font-size: 12px; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+    a.bm-item:hover { background: var(--secondary); text-decoration: none; border-color: var(--primary); }
+
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .search-input {
+      flex: 1; min-width: 220px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 13px;
+    }
+    .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .week-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+    .week-tabs::-webkit-scrollbar { display: none; }
+
+    .week-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--border);
+    }
+    .week-banner h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .week-banner p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .day-list { display: flex; flex-direction: column; gap: 10px; }
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.15s; box-shadow: var(--shadow); }
+    .day-card.done { border-color: rgba(16, 185, 129, 0.5); }
+    .day-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; }
+    .day-check { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .day-main { flex: 1; min-width: 0; cursor: pointer; }
+    .day-title { margin: 5px 0 3px; font-size: 15px; font-weight: 700; color: var(--fg); }
+    .day-card.done .day-title { text-decoration: line-through; color: var(--muted); }
+    .day-goal { margin: 0; font-size: 13px; color: var(--muted); }
+    .day-goal strong { color: var(--fg); font-weight: 600; }
+
+    .day-body { padding: 14px 16px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .steps-box ol { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-cell { padding: 10px 12px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); }
+    .info-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .code-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--code-fg); word-break: break-all; }
+    .note-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    textarea.note-area {
+      width: 100%; min-height: 62px; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      font-family: inherit; font-size: 13px; resize: vertical;
+    }
+    textarea.note-area:focus { outline: none; border-color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h3 { margin: 0; font-size: 16px; }
+    .modal p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--fg); }
+    .field input { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 13px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200; display: none;
+      padding: 9px 14px; border-radius: 10px; background: var(--primary); color: #fff;
+      font-size: 12.5px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="badge-row">
+            <span class="pill pill-primary">纯干实验 · 生物背景版</span>
+            <span style="color:var(--muted)">主项目：T4 溶菌酶热稳定性优化（单点突变）</span>
+          </div>
+          <h1>AI 蛋白质设计 84 天保姆级实战打卡看板</h1>
+          <p class="subtitle">固定 HTTPS 在线版，自动持久化保存你的每日打卡日期与排错笔记（重开浏览器、隔天、重启电脑均不丢失）。遇到写脚本任务可一键复制给 AI 辅助。</p>
+        </div>
+        <div class="stats-box">
+          <div class="stat-pct" id="stat-pct">0%</div>
+          <div class="stat-sub" id="stat-count">已完成 0 / 84 天</div>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btn-sync-modal">☁️ 跨设备云同步</button>
+            <button class="btn btn-sm" id="btn-export">导出备份</button>
+            <label class="btn btn-sm">导入<input id="input-import" type="file" accept=".json" class="hidden" /></label>
+            <button class="btn btn-sm" id="btn-theme" title="切换浅色/深色主题">🌗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="save-bar" id="save-bar">
+        <span id="save-status">🟢 持久存储已就绪（localStorage + IndexedDB 双重保存，隔天打开进度自动恢复）</span>
+        <span id="cloud-badge" style="font-weight:600">本地持久模式</span>
+      </div>
+
+      <div class="progress-track"><div class="progress-fill" id="overall-bar" style="width:0%"></div></div>
+      <div class="heatmap" id="week-heatmap"></div>
+
+      <div class="bookmarks">
+        <div class="bm-header">
+          <span>提前收藏的 6 个常用网站 / 软件</span>
+          <a href="javascript:void(0)" id="btn-next-todo">定位到下一个未完成任务 →</a>
+        </div>
+        <div class="bm-list">
+          <a class="bm-item" href="https://www.uniprot.org/" target="_blank" rel="noopener">1. UniProt（查序列）</a>
+          <a class="bm-item" href="https://www.rcsb.org/" target="_blank" rel="noopener">2. RCSB PDB（下晶体结构）</a>
+          <a class="bm-item" href="https://proteingym.org/" target="_blank" rel="noopener">3. ProteinGym（突变数据集与基准）</a>
+          <a class="bm-item" href="https://colab.research.google.com/" target="_blank" rel="noopener">4. Google Colab（免费 GPU）</a>
+          <span class="bm-item" style="color:var(--muted)">5. PyMOL / ChimeraX（三维看图）</span>
+          <span class="bm-item" style="color:var(--muted)">6. VS Code（文档与脚本）</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="card" style="padding:14px 16px">
+      <div class="controls-row">
+        <input id="search-input" class="search-input" type="text" placeholder="搜索关键词（如 PyMOL、ESM、ProteinMPNN、Colab、SASA、交付物文件名）..." />
+        <div class="btn-row">
+          <button data-status="all" class="btn status-btn">全部</button>
+          <button data-status="todo" class="btn status-btn">未完成</button>
+          <button data-status="done" class="btn status-btn">已完成</button>
+          <button id="btn-expand-all" class="btn">展开/折叠全部</button>
+        </div>
+      </div>
+      <div id="week-tabs" class="week-tabs"></div>
+    </section>
+
+    <div id="week-banner" class="week-banner hidden">
+      <div>
+        <h2 id="week-banner-title"></h2>
+        <p id="week-banner-sub"></p>
+      </div>
+      <button id="btn-week-check" class="btn btn-sm">本周 7 天全部标记完成</button>
+    </div>
+
+    <main id="days-container" class="day-list"></main>
+  </div>
+
+  <!-- Optional GitHub Gist Cloud Sync Modal -->
+  <div id="sync-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>☁️ GitHub Gist 跨设备云同步（可选）</h3>
+      <p>同一台设备的浏览器默认已永久保存进度。如果你希望<strong>手机与多台电脑实时同步打卡记录和笔记</strong>，可填写一个拥有 <code>gist</code> 权限的 GitHub Token（仅保存在你本地浏览器，绝不上传至公开代码库）。</p>
+      <div class="field">
+        <label for="gh-token">GitHub Personal Access Token（勾选 gist 权限）</label>
+        <input id="gh-token" type="password" placeholder="ghp_... 或 github_pat_..." />
+      </div>
+      <div class="field">
+        <label for="gh-gist-id">私有 Gist ID（首次留空，点同步自动创建；换设备填同一个 ID）</label>
+        <input id="gh-gist-id" type="text" placeholder="留空将自动新建私有 Gist" />
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:4px;">
+        <button class="btn" id="btn-sync-clear">清除配置</button>
+        <button class="btn" id="btn-sync-close">关闭</button>
+        <button class="btn btn-primary" id="btn-sync-now">保存并立即云同步</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const WEEKS = [
+  { id: 1, title: "第 1 周 · 把项目文件夹、蛋白序列和电脑环境搭起来" },
+  { id: 2, title: "第 2 周 · 找文献、下载公开突变实验数据" },
+  { id: 3, title: "第 3 周 · 把序列编号和三维结构编号严丝合缝对上" },
+  { id: 4, title: "第 4 周 · 清洗突变数据，画图看懂数据长什么样" },
+  { id: 5, title: "第 5 周 · 给每个氨基酸位点算“结构档案”" },
+  { id: 6, title: "第 6 周 · 生成单点突变候选 + 跑通 ESM 和 ProteinMPNN" },
+  { id: 7, title: "第 7 周 · 训练有监督基线模型 + 无泄漏科学评估" },
+  { id: 8, title: "第 8 周 · 用公开数据演练“主动学习”选样策略" },
+  { id: 9, title: "第 9 周 · 发挥生物优势：写一份专业湿实验交接设计" },
+  { id: 10, title: "第 10 周 · 用 AlphaFold2 重折叠 + PyMOL 肉眼抓出“假高分”" },
+  { id: 11, title: "第 11 周 · 公开基准盲测 + 输出湿实验交接包" },
+  { id: 12, title: "第 12 周 · 干净复现、写报告、做 10 分钟项目答辩" }
+];
+
+const DAYS = [
+  { d:1, w:1, t:"写下你的半页纸“立项单”", g:"明确你要改什么蛋白、改好什么性质、不能改坏什么。", s:["在桌面新建文件夹 t4-lysozyme-stability，在里面新建子文件夹 docs。","打开 VS Code 或记事本，在 docs 里新建文件 project_spec.md。","照着写清 5 件事：① 主目标=提高 T4 溶菌酶热稳定性；② 母本=T4 溶菌酶野生型；③ 好坏指标=公开数据集的稳定性分数 + 结构不崩塌；④ 本轮不做=不做从头设计、不做多位点组合、不做湿实验；⑤ 淘汰红线=破坏活性中心或三维结构明显碰撞。"], out:"docs/project_spec.md", ac:"关掉文件，你能用大白话口头回答上面 5 个问题。" },
+  { d:2, w:1, t:"去 UniProt 下载唯一的母本序列", g:"拿到官方标准氨基酸序列，防止以后搞混版本。", s:["打开浏览器访问 uniprot.org，搜索 T4 lysozyme（通常编号为 P00720）。","点击进入条目，点击页面上的 Download -> FASTA (canonical)，把文件保存到 data/raw/sequence/parent.fasta。","用记事本打开看看：确认第一行是 > 开头的标题，下面全是 20 种标准大写英文字母，没有乱码和 * 号，数一下总长度（164 个氨基酸）。","新建 data/raw/sequence/README.md，记下今天日期、UniProt 编号和序列长度。"], out:"data/raw/sequence/parent.fasta 与 README.md", ac:"文件能正常打开，长度和来源都记下来了。" },
+  { d:3, w:1, t:"去 PDB 下载母本的三维晶体结构", g:"挑一个清晰度高、不缺胳膊少腿的 T4 溶菌酶三维结构。", s:["打开 rcsb.org，搜索 T4 lysozyme（经典野生型高分辨率结构如 2LZM）。","查看页面上的 Resolution（分辨率，越小越清晰，最好 < 2.0 Å）、Sequence（看有没有突变或缺失残基）。","点击右上角 Download Files -> PDB Format，保存到 data/raw/structure/2LZM.pdb。","在 metadata/structure_choice.md 里写清：选了哪个 PDB 号、选哪条链（如 A 链）、分辨率是多少、有没有配体或缺失残基。"], out:"data/raw/structure/2LZM.pdb 与 metadata/structure_choice.md", ac:"文件下载好，并且你清楚它和 Day 02 的序列是否完全一致。" },
+  { d:4, w:1, t:"在电脑上装好轻量 Python 环境", g:"给项目建一个独立的“工具箱”，装好生信和画图常用包。", s:["安装 Miniconda（或 Anaconda）和 VS Code。","打开终端（Windows 用 Anaconda Prompt，Mac 用终端），输入命令创建环境：conda create -n prot_design python=3.10 -y，然后激活：conda activate prot_design。","安装基础包：pip install biopython pandas numpy matplotlib scikit-learn pytest pyyaml。","运行 pip freeze > requirements.txt 把装好的包清单存下来。"], out:"requirements.txt", ac:"在终端输入 python -c \"import Bio, pandas, sklearn; print('OK')\"，屏幕打印出 OK。" },
+  { d:5, w:1, t:"写第一个自动检查脚本（可让 AI 帮写）", g:"写个小脚本自动核对 FASTA 和 PDB 文件有没有损坏。", s:["新建文件夹 src，在里面新建 validate_inputs.py。","让脚本读取 parent.fasta 和 2LZM.pdb，自动打印：序列长度、是否含非法字符、PDB 有几条链、A 链有多少个残基、文件的 SHA256 指纹码。","在终端运行 python src/validate_inputs.py。","故意把 FASTA 里的一个字母改成数字 9 再跑一次，确认脚本会报错提醒你，测完改回原样。"], out:"src/validate_inputs.py", ac:"正常文件运行通过，故意改错的文件能立刻报错。" },
+  { d:6, w:1, t:"用配置文件把路径管起来", g:"把文件路径写进一个总菜单（YAML），以后换蛋白只需改菜单，不用改代码。", s:["在项目根目录新建 project.yaml，写上两行：fasta_path: data/raw/sequence/parent.fasta 和 pdb_path: data/raw/structure/2LZM.pdb。","新建 run_all.py，让它读取 project.yaml 里的路径，调用昨天的检查脚本，并把检查结果存成 results/reports/input_validation.json。","在终端运行 python run_all.py，打开生成的 JSON 文件检查内容。"], out:"project.yaml、run_all.py、results/reports/input_validation.json", ac:"在根目录敲一条命令就能重新生成 JSON 报告。" },
+  { d:7, w:1, t:"第 1 周大复盘与补齐", g:"检查文件夹乱不乱，把本周卡住的地方记下来。", s:["检查项目目录是否整洁（docs/、data/raw/、metadata/、src/、results/）。","重新运行一遍 python run_all.py，确认不报错。","在 docs/week1_review.md 里写下本周最卡的 3 个问题（比如装环境报错、找不到路径）以及你是怎么解决的。"], out:"docs/week1_review.md", ac:"脚本能一键跑通，复盘笔记写完。" },
+
+  { d:8, w:2, t:"去 PubMed 搜 5–8 篇核心文献", g:"收集 T4 溶菌酶的背景、经典突变和热稳定性测法文献。", s:["打开 pubmed.ncbi.nlm.nih.gov 或 Google Scholar，搜索 T4 lysozyme thermal stability mutant。","挑出 5–8 篇最相关的论文（尤其是 Brian Matthews 课题组关于 T4 溶菌酶热稳定性的经典研究）。","用 Excel 新建 metadata/literature_inventory.csv，设好列名：title, doi, year, category(背景/突变数据/测法), notes，把查到的填进去。"], out:"metadata/literature_inventory.csv", ac:"至少有 5 篇带完整 DOI 的文献，且分好了类。" },
+  { d:9, w:2, t:"精读 1 篇基础文献的方法部分", g:"搞懂湿实验到底怎么测 T4 溶菌酶的热稳定性（Tm）和活性。", s:["从昨天清单里挑 1 篇经典论文，重点读 Abstract 和 Materials & Methods。","在 docs/paper_note_01.md 里记下：用的是什么表达宿主（如大肠杆菌）、缓冲液 pH 是多少、热稳定性是用圆二色（CD）还是差示扫描量热（DSC/DSF）测的、酶活怎么测的。","标注每一条信息出自论文第几页或哪个图（如 Fig. 2）。"], out:"docs/paper_note_01.md", ac:"你能用 3 句话讲清楚别人是怎么把蛋白做出来并测出 Tm 的。" },
+  { d:10, w:2, t:"手动摘录 10 个经典突变作为“参照物”", g:"从论文表格里抄出 10 个已知“变稳定”或“变不稳定”的突变，以后用来验证 AI 准不准。", s:["翻开论文里的突变体汇总表，挑出 10 个单点突变（例如经典的稳定突变或失稳突变）。","新建 metadata/mutation_evidence.csv，列名：mutation(如A42G), delta_tm, delta_ddg, pH, assay_method, doi。","论文里没写的格子统一填「未报告」，绝对不要自己猜。"], out:"metadata/mutation_evidence.csv", ac:"10 条突变都有原文出处，正负号方向（正数代表更稳定还是更不稳定）核对清楚。" },
+  { d:11, w:2, t:"下载公开突变数据集（优先对接 ProteinGym）", g:"拿到几百上千条带实验分数的突变表格，作为后面训练和评估 AI 的“题库”。", s:["访问 proteingym.org -> 点击 Download，或去 ProThermDB / FireProtDB 搜索 T4 lysozyme。","省心推荐：如果 T4 溶菌酶在文献里数据太碎，直接在 ProteinGym 的 DMS_ProteinGym_substitutions 里找一个小型单链蛋白的热稳定性数据集（Stability 类别，共 66 个可选），下载对应的 .csv 文件。","把原始 CSV 放进 data/raw/public_assay/（以后绝对不直接修改它），并在 sources.csv 记下下载网址、日期和引用信息。","（如果换了 ProteinGym 里的其他蛋白，顺手把 Day 01–03 的母本序列和 PDB 换成这个蛋白即可，后面流程完全通用。）"], out:"data/raw/public_assay/ 下的原始 CSV 与 sources.csv", ac:"原始数据已躺在 data/raw/ 里，且知道里面大概有多少行突变。" },
+  { d:12, w:2, t:"给数据表写一份“说明书”（数据字典）", g:"把 CSV 表格里每一列的英文缩写翻译成人话，防止把活性当成稳定性。", s:["用 Excel 或 VS Code 打开昨天下载的 CSV，看前 10 行。","新建 metadata/data_dictionary.md，逐列写清楚：列名、含义、单位、数值越大越好还是越小越好、缺失值怎么表示。"], out:"metadata/data_dictionary.md", ac:"不看原论文，光看你这份字典就能明白表格里每个数字代表什么。" },
+  { d:13, w:2, t:"给每条实验记录贴上“来源身份证”", g:"把文献数据和公开数据集用统一的编号（evidence_id）管起来。", s:["用 Python（pandas）或 Excel，给公开数据集的每一行加上一列 evidence_id（比如 PG_001），给 Day 10 文献摘录表加上 LIT_001。","检查有没有同一个突变在两张表里都出现但数值不同，把这些冲突行单独列出来记在备注里。"], out:"data/interim/mutation_with_evidence.csv", ac:"表格里每一行表型数值都能追查到唯一来源。" },
+  { d:14, w:2, t:"第 2 周验收：随机抽查 5 条数据", g:"像审稿人一样抽查自己整理的数据有没有抄错。", s:["随机挑 5 个突变，回头核对原始 CSV 或论文原文，确认突变名称和数值完全一致。","在 docs/week2_review.md 里写下抽查结果和本周收获。"], out:"docs/week2_review.md", ac:"5 条抽查全部对得上号。" },
+
+  { d:15, w:3, t:"用 Python 拆开看 PDB 文件里有什么", g:"搞清楚 PDB 文件里除了蛋白主链，还藏着多少水分子、配体和杂原子。", s:["写脚本 src/inspect_pdb.py（用 Biopython 的 PDBParser 读取你的 .pdb 文件）。","打印出：有几个 Model、几条 Chain、每条链有多少个标准氨基酸、有多少个水分子（HOH）和其他配体（HETATM）。","把打印结果保存成 results/reports/structure_inventory.json。"], out:"src/inspect_pdb.py 与 structure_inventory.json", ac:"你能说出你的参考 PDB 里哪条链是目标蛋白、有没有配体。" },
+  { d:16, w:3, t:"从 PDB 里把残基编号和氨基酸提取成表格", g:"把三维结构里的每个氨基酸按顺序列成一张 CSV 表。", s:["写脚本提取目标链（如 A 链）里所有标准氨基酸的：链名、PDB 残基编号、插入码、三字母名（如 ALA）、单字母名（如 A）。","存成 data/interim/structure_residues.csv，打开检查开头和结尾的编号是不是从 1 开始的。"], out:"data/interim/structure_residues.csv", ac:"表格行数与 Day 15 查到的标准残基数一致。" },
+  { d:17, w:3, t:"比对“母本序列”和“PDB 结构序列”", g:"找出序列第 10 位到底对应 PDB 里的第几位（防止因为截短或标签导致编号错位）。", s:["用 Biopython 的 PairwiseAligner（双序列比对）把 parent.fasta 和昨天提取的结构序列对齐。","生成对照表 data/processed/sequence_structure_map.csv，包含列：seq_pos, seq_aa, pdb_resnum, pdb_aa, status(匹配/缺失/不同)。","打开表格检查有没有缺失（比如晶体结构里看不清的柔性环区）或不同（比如结晶时自带的突变）。"], out:"data/processed/sequence_structure_map.csv", ac:"所有编号偏移和缺口都清清楚楚标在表里了。" },
+  { d:18, w:3, t:"把所有实验突变映射到三维结构上", g:"检查公开数据集里的突变（比如 A42G），确认母本第 42 位真的是 A，并找到它在 PDB 里的位置。", s:["写脚本解析数据集里的突变字符串（拆出野生型字母 A、位置 42、突变后字母 G）。","核对 parent.fasta 第 42 位是不是 A；如果对不上，把这行扔进 mutation_map_errors.csv，绝不硬凑。","对得上的，通过昨天的映射表连上 pdb_resnum，存成 data/processed/mutation_map.csv。"], out:"data/processed/mutation_map.csv", ac:"能统计出“总共多少条突变、成功映射多少条、报错多少条”。" },
+  { d:19, w:3, t:"处理结构缺失和异常位点", g:"决定那些在 PDB 里缺残基或有双构象（altloc）的位点怎么处理。", s:["从 Day 17–18 的异常结果里，逐个查看缺失残基或有配体接触的位点。","新建 metadata/structure_exceptions.csv，给每个异常位点写明决定：仅用于序列模型 或 排除出结构特征计算，并写 1 句话理由。"], out:"metadata/structure_exceptions.csv", ac:"没有悬而未决的报错位点。" },
+  { d:20, w:3, t:"把结构检查做成自动 QC 报告", g:"以后换新蛋白时，一键跑出结构质检报告。", s:["写脚本 src/structure_qc.py，自动汇总：总残基数、缺失残基数、突变映射成功率、参考氨基酸不匹配数。","输出一份可读的 Markdown 报告 results/reports/structure_qc.md。"], out:"src/structure_qc.py 与 results/reports/structure_qc.md", ac:"打开生成的 MD 文件，所有数字清晰准确。" },
+  { d:21, w:3, t:"第 3 周验收：打开 PyMOL 肉眼抽查 10 个位点", g:"第一次亲手用三维软件验证你的代码有没有算错位置。", s:["打开电脑上的 PyMOL（或 ChimeraX），拖入你的 2LZM.pdb。","在 mutation_map.csv 里随机挑 10 个突变（比如 A42G），在 PyMOL 命令行输入 select resi 42; zoom sele，亲眼确认第 42 位确实是丙氨酸（ALA）。","截一张图放进 docs/week3_review.md，记录抽查结果。"], out:"docs/week3_review.md", ac:"10 个位点在 PyMOL 里全部核对无误。" },
+
+  { d:22, w:4, t:"整理成标准分析表", g:"把乱七八糟的原始列名统一成干净的标准列。", s:["写脚本 src/clean_assay.py，读取原始数据，只保留并重命名核心列：variant_id, parent_id, mutation, position, wt_aa, mut_aa, sequence, assay_value, unit, evidence_id。","确认原始文件原封不动，输出存到 data/interim/assay_standardized.csv。"], out:"src/clean_assay.py 初版", ac:"生成的表格列名整齐，没有多余乱码列。" },
+  { d:23, w:4, t:"查重并处理重复测量", g:"看看有没有同一个突变测了两次，决定是取平均值还是保留。", s:["用 pandas 的 duplicated(subset=['mutation']) 找出所有重复的突变行，另存为 results/reports/duplicates.csv。","如果数值接近，按规则取中位数/均值合并；如果差异极大（冲突测量），记录原因并决定如何处理。"], out:"results/reports/duplicates.csv", ac:"清楚知道原始表里有多少重复行、怎么合并的。" },
+  { d:24, w:4, t:"检查缺失值和极端异常值", g:"把空值、非法字符揪出来，区分“录入错误”和“真实极端稳定/失稳”。", s:["统计每一列的空值数量（df.isna().sum()），检查 assay_value 的最大值、最小值和 1%/99% 分位数。","把排除条件（例如：删掉表型为空的行、删掉多点突变只保留单点突变）写进 results/reports/missing_outliers.md。"], out:"results/reports/missing_outliers.md", ac:"没有因为“数据不好看”而随意删点，每条删除都有代码规则。" },
+  { d:25, w:4, t:"画图看表型分数分布", g:"用直方图一眼看穿“大部分突变是变稳了还是变差了”。", s:["用 matplotlib 画出 assay_value 的直方图和箱线图，在图上用红色虚线标出野生型（WT）的基准线。","加上清晰的坐标轴标题、单位和样本量 n = xxx，保存为 results/figures/assay_distribution.png。"], out:"results/figures/assay_distribution.png", ac:"打开图片清晰美观，一眼能看出好突变（高于 WT）只占少数。" },
+  { d:26, w:4, t:"画图看哪些位点数据多、哪些位点没测过", g:"知道数据集的“盲区”在哪里，防止后面高估 AI。", s:["统计蛋白从第 1 位到最后一位，每个位置分别有多少个单点突变数据（最多 19 个）。","画一张柱状图（横轴=残基编号，纵轴=突变数量），保存为 results/figures/position_coverage.png。"], out:"results/figures/position_coverage.png", ac:"你能指出蛋白哪一段几乎没有实验数据。" },
+  { d:27, w:4, t:"冻结最终清洗表（以后建模全靠它）", g:"把 Day 22–24 的清洗步骤合并成一个一键脚本，输出最终干净数据。", s:["完善 src/clean_assay.py，运行后输出 data/processed/assay_clean.csv 和一份行数对账单（原始多少行 -> 去重剩多少 -> 删空值剩多少 -> 最终多少行）。","连续跑两次脚本，确认输出完全一模一样。"], out:"data/processed/assay_clean.csv", ac:"账目完全对得上，以后建模统一读取这份文件。" },
+  { d:28, w:4, t:"第 4 周验收：随机回溯 5 个样本", g:"确认清洗过程没把数据张冠李戴。", s:["从 Day 25 的图里找 2 个分数最高的、2 个最低的、1 个中间的突变，回到原始 CSV 核对它们的原始数值。","写下 docs/week4_review.md。"], out:"docs/week4_review.md", ac:"5 个样本全部精准回溯。" },
+
+  { d:29, w:5, t:"计算每个位点是“埋在里面”还是“露在表面”（SASA）", g:"用数值区分疏水核心（包埋）和蛋白表面（暴露）。", s:["写脚本调用 Biopython 内置的 ShrakeRupley() 计算 PDB 中每个残基的溶剂可及表面积（SASA），再除以该氨基酸的最大理论表面积得到相对可及性（RSA）。","保存为 data/processed/sasa_by_residue.csv。","挑 2 个 RSA 接近 0 的（深埋核心）和 2 个 > 0.5 的（表面），在 PyMOL 里看一眼确认没算反。"], out:"data/processed/sasa_by_residue.csv", ac:"PyMOL 肉眼观察和代码算出来的包埋/暴露完全一致。" },
+  { d:30, w:5, t:"给每个位点标上二级结构（螺旋/折叠/环区）", g:"知道每个残基是在 α-螺旋、β-折叠还是柔性 Loop 里。", s:["在电脑或 Google Colab 上安装 mkdssp（或使用在线 DSSP / PDB 页面的二级结构注释），提取每个残基的二级结构标签（H=螺旋，E=折叠，C/L=环区）。","合并到你的位点表里，缺失注释的标为 NA，不要直接当成 Loop。"], out:"位点表新增 secondary_structure 列", ac:"记录了所用工具版本，且二级结构比例符合该蛋白特征。" },
+  { d:31, w:5, t:"计算每个位点离“活性中心”有多远", g:"离催化中心越近，乱突变越容易把酶活搞没，先算好距离当警戒线。", s:["查文献确认关键催化残基（例如 T4 溶菌酶的催化双联体 Glu11 和 Asp20）。","写脚本用 numpy 计算每个残基的 Cα（或任意重原子）到催化残基的最短欧氏距离（单位：Å）。","作为 functional_distance 列加入位点表。"], out:"位点表新增 functional_distance 列", ac:"催化残基本身的距离为 0，周围残基距离随空间位置递增。" },
+  { d:32, w:5, t:"计算每个位点周围“挤不挤”（局部接触数）", g:"周围邻居越多（堆积越紧密），突变时越容易发生空间碰撞。", s:["设定距离阈值（常用 Cβ 距离 < 8.0 Å，甘氨酸用 Cα），写进配置文件。","写脚本计算每个残基在 8.0 Å 内有几个其他残基（contact_count），并记下邻居编号列表。"], out:"位点表新增 contact_count 与 neighbors 列", ac:"挑一个核心残基和一个表面残基对比，核心的接触数明显更高。" },
+  { d:33, w:5, t:"标出不能随便碰的“高危雷区位点”", g:"发挥你的生物常识，把二硫键半胱氨酸、催化位点等标成禁区。", s:["检查蛋白里有没有二硫键、游离半胱氨酸、已知配体结合位点或高度保守位点。","新建 metadata/site_exclusion_rules.csv，写明规则（如：距离催化中心 < 5 Å 排除；二硫键 Cys 排除）。"], out:"metadata/site_exclusion_rules.csv", ac:"每条规则都有明确的生物学理由。" },
+  { d:34, w:5, t:"合并成《位点结构特征总表 v1》", g:"把这周算的所有结构特征拼成一张总表，后面筛选和建模直接查表。", s:["用 pandas 按残基编号把 SASA、二级结构、活性中心距离、接触数、高危标记合并。","保存为 data/processed/site_features_v1.csv，并写一段简短的列名说明。"], out:"data/processed/site_features_v1.csv", ac:"每个残基只占一行，没有重复行或莫名其妙的空行。" },
+  { d:35, w:5, t:"第 5 周验收：挑 6 个位点做结构口头解释", g:"练习像结构生物学家一样看表说话。", s:["从总表里挑 3 个“适合改造的位点”和 3 个“被排除的位点”。","在 docs/week5_review.md 里分别用它们的 SASA、距离、接触数写出选择或排除理由。"], out:"docs/week5_review.md", ac:"解释完全基于具体数值和结构，不空谈。" },
+
+  { d:36, w:6, t:"把筛选规则写成清晰的配置文件", g:"区分“硬红线（一票否决）”和“软打分（用来排队）”。", s:["新建 config/candidate_rules.yaml。","写清硬约束（排除催化中心 < 5 Å、排除引入游离 Cys、排除结构缺失位点）和软排序（参考 ESM 零样本分、ProteinMPNN 结构分、位点多样性）。"], out:"config/candidate_rules.yaml", ac:"硬过滤和软排序分开写，逻辑一目了然。" },
+  { d:37, w:6, t:"筛出“可突变位点池”", g:"用代码自动把禁区位点踢掉，留下安全的可改造位点。", s:["写脚本读取 site_features_v1.csv 和昨天的规则文件，筛出合格位点存为 data/processed/designable_sites.csv。","同时打印统计：总共有多少个位点、排除了多少个、各自因为哪条规则被排除。"], out:"data/processed/designable_sites.csv", ac:"每个被排除的位点都能查到具体原因。" },
+  { d:38, w:6, t:"批量生成全部单点突变序列", g:"对每个合格位点生成 19 种单点替换，建好“候选大海”。", s:["写脚本 src/generate_candidates.py，遍历 designable_sites.csv 的每个位点，把母本对应字母依次换成其他 19 种氨基酸。","给每个突变分配唯一 variant_id（如 T4L_A42G），保存完整突变序列和 SHA256 哈希。","导出为 data/interim/all_candidates.csv。"], out:"src/generate_candidates.py 与 all_candidates.csv", ac:"总行数 = 合格位点数 × 19，随机抽一条能核对出只改了 1 个字母。" },
+  { d:39, w:6, t:"在 Google Colab 跑通 ESM 蛋白语言模型打分", g:"第一次用真正的大模型（ESM-2 / ESM-1v）给你的突变打“进化合理性”分。", s:["打开 colab.research.google.com，新建 Notebook，点击右上角 更改运行时类型 -> T4 GPU（免费）。","安装 fair-esm 或 Hugging Face transformers，加载 esm2_t33_650M_UR50D（或 esm1v_t33_650M_UR90S_1）。","上传你的母本序列，用掩码边际概率（Masked Marginal）算出每个位点 19 种突变的对数似然比（LLR，分数越高代表进化上越合理）。","下载结果表保存到本地 results/scores/plm_zero_shot.csv。"], out:"results/scores/plm_zero_shot.csv", ac:"拿到全部候选的 ESM 分数，并在笔记里记下模型名称和分数方向。" },
+  { d:40, w:6, t:"在 Google Colab 跑通 ProteinMPNN 逆折叠打分", g:"让懂三维结构的 AI（ProteinMPNN）看着你的 PDB 骨架，给每个突变打“结构匹配分”。", s:["在 Google Colab 打开开源的 ColabDesign ProteinMPNN Notebook（GitHub 搜 sokrypton/ColabDesign 即可一键打开）。","上传你的参考 PDB（如 2LZM.pdb），选择目标链，运行序列打分模式（Scoring / Unconditional log-probs），导出每个位点 20 种氨基酸的对数概率。","下载保存到本地 results/scores/invfold_scores.csv，顺手算一下它和昨天 ESM 分数的相关系数。"], out:"results/scores/invfold_scores.csv", ac:"拿到全部候选的 ProteinMPNN 分数，知道哪些突变是“两个模型都说好”的。" },
+  { d:41, w:6, t:"挑出 24 个练习候选（含对照）", g:"从几千个突变里，按透明规则收口到 24 个准备进入结构精审的候选。", s:["把 all_candidates.csv、ESM 分数、ProteinMPNN 分数合并。","挑出 24 个候选：比如 14 个“双模型共识高分”（且尽量分散在不同位点，避免扎堆）、6 个“两模型分歧大的探索项”、2 个“已知阳性对照”、2 个“预期会失败的阴性对照”，外加 1 个野生型母本。","保存为 results/candidates/candidates_round1.csv，每行写明 selection_reason（入选理由）。"], out:"results/candidates/candidates_round1.csv", ac:"24 个候选全部有清晰理由，且全量候选表也完整保留。" },
+  { d:42, w:6, t:"第 6 周验收：抽查 5 个候选的完整来历", g:"确保从最终名单能一路倒查回原始序列和模型分数。", s:["从 24 个候选里随机挑 5 个，核对它们的完整序列、位置、ESM 分、ProteinMPNN 分和入选理由。","写下 docs/week6_review.md。"], out:"docs/week6_review.md", ac:"5 个候选全部经得起追溯。" },
+
+  { d:43, w:7, t:"按 ProteinGym 标准切分训练集和测试集", g:"学会防止“考试泄题”（数据泄漏），用三种方式切分 assay_clean.csv。", s:["写脚本对 assay_clean.csv 生成三种 5 折交叉验证划分：① Random（随机切）；② Contiguous（按蛋白序列连续区段切，测试模型对没见过区段的外推）；③ Modulo（按残基编号取模切，保证同一位点的不同突变不跨训练和测试）。","把划分索引保存为 data/processed/splits_v1.json。"], out:"data/processed/splits_v1.json", ac:"检查 Modulo 和 Contiguous 划分中，训练集和测试集没有任何重合的残基编号。" },
+  { d:44, w:7, t:"准备两套特征：传统 One-hot vs. ESM 深度表征", g:"准备“土办法特征”和“大模型向量特征”，明天让它们同台打擂。", s:["本地写 src/features.py，把每个突变编码成 One-hot 向量并拼上第 5 周的结构特征（SASA、距离、接触数）。","在 Google Colab 用 ESM-2 提取 assay_clean.csv 里每条突变序列的均值嵌入向量（Embeddings），下载保存为 data/processed/esm_embeddings.npy。"], out:"src/features.py 与 data/processed/esm_embeddings.npy", ac:"两套特征的行数都与 assay_clean.csv 完全一致。" },
+  { d:45, w:7, t:"训练 Ridge 线性模型（对比两套特征）", g:"亲眼看看“大模型表征 + 简单回归”比“纯 One-hot”强多少。", s:["用 scikit-learn 的 Pipeline(StandardScaler(), RidgeCV())，分别在 One-hot 特征和 ESM 嵌入特征上跑完 Day 43 的三种划分。","把每个样本的交叉验证预测值保存下来，放入 results/models/ridge_baselines/。"], out:"results/models/ridge_baselines/ 下的预测 CSV 与配置", ac:"特征标准化严格在交叉验证折内进行，没有提前偷看测试集。" },
+  { d:46, w:7, t:"训练随机森林，并把零样本模型拉进同一擂台", g:"把树模型、线性模型、ESM 零样本、ProteinMPNN 零样本放在同一张成绩单上比。", s:["用同样划分训练一个 RandomForestRegressor（或 HistGradientBoostingRegressor）。","把 Day 39–40 算出的 ESM 零样本分和 ProteinMPNN 分对齐到 assay_clean.csv 的相同样本上。"], out:"results/models/tree_and_zeroshot_comparison/", ac:"所有模型预测的是同一批样本、同一个目标值。" },
+  { d:47, w:7, t:"计算 ProteinGym 核心指标（Spearman、NDCG、Top-K）", g:"不只是看平均误差，重点看“模型排在前 10% 的是不是真好突变”。", s:["写评估脚本，为上述所有模型计算：Spearman 相关系数 ρ、MAE、RMSE、NDCG 和 Top-10% Recall。","画出最好模型的“预测值 vs 真实实验值”散点图，把成绩总表写进 results/reports/model_evaluation.md。"], out:"results/reports/model_evaluation.md 与散点图", ac:"你能清楚说出哪个模型在“未见位点（Modulo/Contiguous）”上表现最稳。" },
+  { d:48, w:7, t:"给模型做“错题本”（误差分析）", g:"找出模型最容易预测翻车的区域（比如深埋核心还是表面？数据稀疏区？）。", s:["挑出预测误差最大的 10 个突变，结合 site_features_v1.csv 看看它们有什么共同点（比如是不是全在包埋核心，或者突变成了脯氨酸 Pro）。","在 results/reports/error_analysis.md 里总结至少 3 条模型失败模式。"], out:"results/reports/error_analysis.md", ac:"有具体翻车突变例子，不是泛泛而谈。" },
+  { d:49, w:7, t:"第 7 周验收：写一张《模型身份证》（Model Card）", g:"锁定一个表现最稳的基线模型，下周拿它做主动学习模拟。", s:["新建 docs/week7_model_card.md，写明选定的模型、输入特征、在三种划分上的成绩单、以及它不擅长的区域。"], out:"docs/week7_model_card.md", ac:"模型配置冻结，不再对着测试集反复调参。" },
+
+  { d:50, w:8, t:"搭建“虚拟湿实验室”查询库", g:"把 assay_clean.csv 藏起来当“黑盒实验室”，每次只允许揭晓被选中那批突变的真实分数。", s:["新建 src/active_learning.py，把数据分成：初始已知集（比如随机 20 个）、未标记候选池（剩下的样本）和独立测试集。","写一个 query_lab(selected_ids) 函数，每次调用只把选中样本从候选池移到已标记集。"], out:"src/active_learning.py 框架", ac:"代码逻辑保证模型绝对偷看不到未选中样本的真实分数。" },
+  { d:51, w:8, t:"跑通“瞎猜（随机选样）”基线", g:"先看看闭着眼睛每轮随机挑 10 个突变做实验，5 轮下来能找到几个好突变。", s:["固定随机种子，从 20 个初始样本开始，每轮随机从池子里挑 10 个揭晓标签、重训模型，共跑 5 轮。","记录每轮结束后“已发现的 Top-5% 超级稳定突变数量”和“当前找到的最高分”。"], out:"results/active_learning/random_baseline.csv", ac:"跑通完整 5 轮循环并输出记录表。" },
+  { d:52, w:8, t:"跑通“只选最高分（贪心利用）”策略", g:"看看每轮无脑挑模型预测分最高的 10 个，效果比瞎猜好多少，会不会全挤在同一个位点。", s:["使用与昨天完全相同的初始 20 个样本和模型，每轮按预测分从高到低选 10 个。","额外统计选出来的突变覆盖了几个不同位点。"], out:"results/active_learning/top_predicted.csv", ac:"确认预测方向没写反，结果表保存完好。" },
+  { d:53, w:8, t:"跑通“专挑最拿不准的（不确定性探索）”策略", g:"看看专挑模型最迷茫的样本去测，能不能快速帮模型补齐盲区。", s:["用集成模型（比如 5 个不同种子或 Bootstrap 采样的模型）对候选池预测，算每个样本预测值的标准差作为“不确定性”。","每轮挑不确定性最大的 10 个揭晓标签，记录曲线。"], out:"results/active_learning/uncertainty.csv", ac:"跑通 5 轮，并在注释里注明这只是集成方差近似，不是严格后验。" },
+  { d:54, w:8, t:"跑通“高分 + 探索 + 防扎堆”混合策略", g:"模拟真实研发团队的做法——既要保底拿高分，又要分散位点防全军覆没。", s:["制定固定规则：每轮 10 个名额里，选 6 个高预测分（且同一位点最多选 2 个）+ 4 个高不确定性样本。","跑完 5 轮并保存结果。"], out:"results/active_learning/mixed.csv", ac:"规则在看结果前就固定好，没有事后调权重。" },
+  { d:55, w:8, t:"换 10 个随机种子重跑，画汇总对比图", g:"避免一次运气好得出假结论，连跑 10 遍看平均水平和波动范围。", s:["写个循环，用 10 个不同随机种子（seed = 0..9）把上面 4 种策略全部跑一遍。","用 matplotlib 画出 4 条策略的学习曲线（实线画中位数，浅色阴影画四分位距），保存为 results/figures/active_learning_curves.png。"], out:"results/figures/active_learning_curves.png", ac:"图例清晰，标明了 10 seeds 和每轮批次大小。" },
+  { d:56, w:8, t:"第 8 周验收：写主动学习总结", g:"客观总结在你的数据集上哪种策略最划算。", s:["打开昨天的图，在 docs/week8_review.md 里写清：哪种策略领先？在哪几个种子上翻车了？为什么？","明确写一句：这只是公开数据上的回顾性模拟，不代表真实湿实验命中率已经提高。"], out:"docs/week8_review.md", ac:"结论克制、有图有真相。" },
+
+  { d:57, w:9, t:"写清“质量门、机制门、开发门”与测试终点", g:"规定湿实验拿到蛋白后，先测什么、后测什么，达标才晋级。", s:["新建 experiments/endpoint_definition.md。","指定唯一主要终点（如 DSF 实测 ΔTm），再列出次要终点（质量门：SDS-PAGE 纯度与 SEC 单体比例；机制门：溶菌酶活性保留比例）。"], out:"experiments/endpoint_definition.md", ac:"晋级条件白纸黑字写清楚，没有模棱两可。" },
+  { d:58, w:9, t:"设计四类实验对照表", g:"没有对照的实验等于白做，把母本、阳性、阴性、批次对照全安排上。", s:["新建 experiments/control_matrix.csv，列出 4 类对照分别用什么样本（母本 WT、Day 10 查到的已知稳定突变、已知失活/失稳突变、缓冲液空白），以及每类对照用来排除什么假象。"], out:"experiments/control_matrix.csv", ac:"每个检测环节（表达、SEC、DSF、活性）都有对应对照。" },
+  { d:59, w:9, t:"规定真正的“独立重复”（避免伪重复）", g:"明确 1 管蛋白分装进 3 个孔不算 3 次生物重复，写清样本层级。", s:["新建 experiments/replication_plan.md，用文字画出层级：候选突变 -> 至少 2 次独立转化/表达纯化批次（生物重复） -> 每批测 3 个复孔（技术重复）。"], out:"experiments/replication_plan.md", ac:"清楚写明了统计均值和误差棒时 n 到底指什么。" },
+  { d:60, w:9, t:"用 Python 生成随机化 96 孔板排板图", g:"防止边缘效应或仪器漂移把某个候选误判成“最好”。", s:["写个小脚本，固定随机种子，把 24 个候选 + 对照随机打散排进 96 孔板（每块板都必须包含母本 WT）。","导出 experiments/run_schedule.csv（含孔位 A1–H12、样本 ID、批次号）。"], out:"experiments/run_schedule.csv", ac:"同一个候选的复孔不会全挤在板子最外圈。" },
+  { d:61, w:9, t:"建立样本编码与防断链登记表", g:"让湿实验同事测完的数据能无缝导回你的 Python 代码里。", s:["新建 metadata/sample_registry.csv 模板，设好标准列：variant_id, construct_id, expression_batch, sample_id, status(成功/不表达/聚集/降解), raw_file_name。"], out:"metadata/sample_registry.csv", ac:"字段设计能把“表达失败”和“没做实验”严格区分开。" },
+  { d:62, w:9, t:"提前写好数据分析与异常排除规则", g:"像临床试验预注册一样，提前写死曲线怎么拟合、什么曲线算废片。", s:["新建 experiments/analysis_plan.md，写明 DSF 熔解曲线怎么取 Tm（如一阶导数峰值）、什么情况判定为无明显熔解峰（如基线荧光过高提示聚集）、以及效应量怎么相对同批次 WT 计算。"], out:"experiments/analysis_plan.md", ac:"规则客观，不依赖候选是否“符合预期”。" },
+  { d:63, w:9, t:"第 9 周验收：给方案做“压力测试”", g:"假设实验翻车，检查你的方案能不能抓出原因。", s:["在 docs/week9_review.md 里回答 3 个假设题：① 如果第二批母本 Tm 整体低了 2°C 怎么办？② 如果某个候选纯化出来全是聚集体怎么记？③ 如果 Tm 涨了但酶活没了怎么判？"], out:"docs/week9_review.md", ac:"三个翻车场景在你的方案里都有明确应对办法。" },
+
+  { d:64, w:10, t:"在 Google Colab 批量重折叠 24 个候选", g:"把第 6 周挑出来的 24 个候选 + 母本扔进 ColabFold（AlphaFold2）或 Boltz-1，看看 AI 觉得它们能不能折叠成正确形状。", s:["把 24 个候选 + 母本的序列存成一个多序列 FASTA 文件（或 CSV）。","打开 Google Colab 上的 ColabFold (AlphaFold2_mmseqs2)（搜 sokrypton/ColabFold），开启 T4 GPU，上传序列批量预测三维结构。","下载压缩包解压到本地 results/structures/candidates_af2/。"], out:"results/structures/candidates_af2/ 下的 25 个 PDB 和 JSON 文件", ac:"全部候选都有预测好的三维结构和置信度文件。" },
+  { d:65, w:10, t:"用脚本批量提取 pLDDT、PAE 和骨架 RMSD", g:"把 25 个结构的质量量化成一张打分表。", s:["写脚本读取每个候选的 JSON/PDB：提取全蛋白平均 pLDDT、突变位点局部 pLDDT、平均 PAE，并用 Biopython 的 Superimposer 计算它和母本参考 PDB 的骨架 RMSD（单位：Å）。","存成 results/reports/folding_qc.csv，按 RMSD 从小到大排序看看有没有跑偏的。"], out:"results/reports/folding_qc.csv", ac:"25 行数据完整，RMSD 数值合理（单点突变通常 < 1.0–1.5 Å）。" },
+  { d:66, w:10, t:"标出低置信度与柔性区域", g:"找出预测置信度偏低（pLDDT < 70）的环区，并警惕过度解读。", s:["在 folding_qc.csv 里标出突变位点局部 pLDDT 相对母本下降超过 5 分的候选。","在 results/reports/flexibility_flags.md 里记下这些异常，并明确注明：pLDDT/PAE 是模型预测不确定性，不是真实的实验动力学测量。"], out:"results/reports/flexibility_flags.md", ac:"清楚知道哪些候选在重折叠阶段亮了黄灯。" },
+  { d:67, w:10, t:"打开 PyMOL 肉眼审计前 10 个候选（核心堆积与冲突）", g:"发挥你的结构生物直觉，亲眼看突变有没有把旁边残基挤爆。", s:["打开 PyMOL，同时拖入母本 PDB 和候选 PDB，输入 align 候选名, 母本名 叠合在一起。","定位到突变残基，显示周围 5 Å 内的侧链（sticks）和极性氢键（Action -> find -> polar contacts）。","检查有没有明显的空间碰撞（Clash）、疏水核心变空（Cavity）或原本的氢键断了，保存至少 5 组清晰的对比截图。"], out:"results/figures/pymol_audit/ 下的 5+ 张对比图", ac:"截图里残基编号清楚，你能看图说出为什么看好或嫌弃它。" },
+  { d:68, w:10, t:"打开 PyMOL 审计剩余 14 个候选（表面与活性区）", g:"检查表面突变有没有引入容易导致聚集的“疏水斑块”，或挤占活性口袋。", s:["用同样方法看完剩下的 14 个候选，顺手开启表面显示（Show -> surface）和静电着色，看表面电荷变化。","在 results/reports/structural_visual_audit.md 里给 24 个候选全部打上人工评级（通过 / 谨慎 / 淘汰）和 1 句话结构理由。"], out:"results/reports/structural_visual_audit.md", ac:"24 个候选无一遗漏，全部经过你的火眼金睛审核。" },
+  { d:69, w:10, t:"跑一遍基础“可开发性”序列体检", g:"用脚本查一下有没有不小心引入游离半胱氨酸、N-糖基化位点（N-X-S/T）或等电点剧烈漂移。", s:["用 Biopython 的 ProteinAnalysis 写个小脚本，计算 24 个候选的分子量、等电点（pI）、GRAVY 疏水性，并用正则检查是否新增了 C 或 N[^P][ST] 基序。","保存为 results/reports/developability_check.csv。"], out:"results/reports/developability_check.csv", ac:"每个候选的理化性质和风险提示一目了然。" },
+  { d:70, w:10, t:"第 10 周验收：复盘被你“枪毙”的候选", g:"把被重折叠或 PyMOL 抓出来的“高分低能”候选整理成案例，这是答辩大亮点。", s:["在 docs/week10_review.md 里列出本周被降级或淘汰的候选，写出它们原本的 AI 分数有多高、而你在三维结构里发现了什么硬伤。"], out:"docs/week10_review.md", ac:"淘汰记录完整保留，没从总表里偷偷删掉。" },
+
+  { d:71, w:11, t:"下载 ProteinGym 官方模型成绩单", g:"看看社区里其他顶级大模型（如 ESM-1v、ESM-IF1、Tranception）在同一个蛋白上考了多少分。", s:["去 proteingym.org 或 GitHub OATML-Markslab/ProteinGym 的 benchmarks/ 目录，下载对应蛋白的官方零样本模型打分表。","放进 data/raw/proteingym_baselines/。"], out:"data/raw/proteingym_baselines/ 下的基准文件", ac:"突变 ID 能和你的主表一一对齐。" },
+  { d:72, w:11, t:"把你的筛选管线和社区模型同台盲测", g:"诚实检验“你把多个模型组合起来筛选”到底有没有比单模型强。", s:["用同一套指标（Spearman ρ、NDCG、Top-10% Recall），把你的综合打分、单个 ESM、单个 ProteinMPNN 和官方基准放进同一张对比表。","写进 results/reports/benchmark_comparison.md，好就是好、不如就是不如，如实报告。"], out:"results/reports/benchmark_comparison.md", ac:"有一张干净的横向对比表格和客观点评。" },
+  { d:73, w:11, t:"合成《终极候选证据总表》", g:"把 24 个候选的所有信息拼成一张终极决策大表。", s:["用 pandas 按 variant_id 合并：突变信息、ESM 分、ProteinMPNN 分、AF2 pLDDT/RMSD、PyMOL 人工评级、可开发性风险、最终推荐等级。","保存为 results/candidate_evidence_matrix.csv。"], out:"results/candidate_evidence_matrix.csv", ac:"打开 CSV，每一列都知道是怎么算出来的。" },
+  { d:74, w:11, t:"深度拆解 3 个“模型打架”的候选", g:"搞懂为什么有时候 ESM 给高分、ProteinMPNN 却给低分（进化保守 vs 局部堆积）。", s:["从证据总表里挑 3 个两模型意见相反的候选，结合你在 PyMOL 里看到的局部结构，在 results/reports/model_disagreement_analysis.md 里写出你的生物学解释。"], out:"results/reports/model_disagreement_analysis.md", ac:"每个案例都有具体的结构依据，不笼统甩锅给“模型不准”。" },
+  { d:75, w:11, t:"写湿实验交接包（上）：可直接下单的基因与蛋白序列", g:"把筛选出的 Top 8–12 个最终候选，整理成湿实验团队拿去就能直接合成基因的清单。", s:["新建 experiments/wetlab_handoff_package.md。","列出最终推荐候选 + 母本 + 阳/阴性对照的完整表达构建体序列（注明大肠杆菌宿主、His-tag 放在 N 端还是 C 端、有没有酶切位点），并附上序列哈希。"], out:"experiments/wetlab_handoff_package.md（前半部分）", ac:"序列无拼写错误，标签和构建体边界写得明明白白。" },
+  { d:76, w:11, t:"写湿实验交接包（下）：排板、质控与数据回流规范", g:"把第 9 周的实验设计和最终名单合体，做成一份 SOP 级交接文档。", s:["把对照矩阵、独立重复要求、96 孔板排板表、SEC/DSF/活性验收标准以及回流 CSV 模板整合进 experiments/wetlab_handoff_package.md。"], out:"experiments/wetlab_handoff_package.md（完整版）", ac:"一个没参与计算的湿实验同事光看这份文档就能直接开工。" },
+  { d:77, w:11, t:"第 11 周验收：写下“证据边界声明”", g:"守住科研底线，绝不把干实验结果吹成湿实验成功。", s:["在 docs/week11_review.md 里分别写 3 句话：① 现有计算数据直接支持的结论；② 你基于结构的生物学倾向；③ 必须等湿实验测完才能回答的未知问题（真实表达、聚集、Tm、活性）。"], out:"docs/week11_review.md", ac:"措辞严谨克制，无夸大其词。" },
+
+  { d:78, w:12, t:"清理路径与锁定最终环境", g:"删掉脚本里写死的 C:\\Users\\你的名字\\Desktop 这类绝对路径，让别人也能跑。", s:["检查所有 .py 脚本，确保全用相对路径或从 project.yaml 读取。","更新 requirements.txt，并把你用过的 Google Colab 链接和模型版本号整理进 README.md。"], out:"更新后的 README.md 与 requirements.txt", ac:"全文搜索你的电脑用户名，代码里出现次数为 0。" },
+  { d:79, w:12, t:"补 3–5 个核心防呆自动测试（pytest）", g:"写几个小测试，保证以后改代码不会悄悄引入编号错位或数据泄漏。", s:["新建 tests/test_pipeline.py，写 3–5 个简单测试函数：测非法氨基酸是否报错、测突变生成长度对不对、测 Modulo 划分里训练集和测试集位点是否完全不重合。","在终端运行 pytest，看到全部绿色 PASSED。"], out:"tests/test_pipeline.py", ac:"pytest 一键全绿通过。" },
+  { d:80, w:12, t:"在干净新文件夹里端到端重跑一次", g:"验证你的项目不是“只在自己旧电脑缓存里能跑”。", s:["把代码和 data/raw/ 复制到一个全新的空文件夹，激活环境，按 README.md 里的命令从头跑一遍所有本地脚本。","对比新生成的表格和旧表格，确认结果一致，把验证过程记在 results/reports/reproduction_check.md。"], out:"results/reports/reproduction_check.md", ac:"不依赖任何旧结果文件，从头跑通无报错。" },
+  { d:81, w:12, t:"整理《失败与决策日志》", g:"把这 84 天踩过的坑、淘汰的候选、表现不好的模型汇总成一份坦诚的研发日志。", s:["新建 docs/decision_and_failure_log.md，按时间线记下 5–8 个关键转折点（比如为什么换数据、哪个模型在 Modulo 划分下翻车、PyMOL 抓出了哪个高分假阳性）。"], out:"docs/decision_and_failure_log.md", ac:"真实记录了曲折过程，不是粉饰太平的流水账。" },
+  { d:82, w:12, t:"撰写最终项目总报告", g:"把 12 周的图表、PyMOL 截图和结论串成一篇拿得出手的完整技术报告。", s:["新建 results/reports/final_report.md，按“研究背景 -> 数据与结构映射 -> 零样本与表征建模 -> 主动学习模拟 -> AF2 与 PyMOL 审计 -> 湿实验交接包 -> 局限与展望”排版，嵌入所有核心图表。"], out:"results/reports/final_report.md", ac:"报告里每个数字都能在 results/ 里找到对应表格支撑。" },
+  { d:83, w:12, t:"制作 10 分钟项目答辩 PPT（约 8 页）", g:"把你的成果做成求职/申研/组会都能直接讲的精炼展示。", s:["做 8 页 PPT：P1 问题与边界、P2 数据清洗与编号映射、P3 AI 零样本与表征对比、P4 主动学习曲线、P5 PyMOL 抓出模型漏洞案例（核心亮点）、P6 湿实验交接包、P7 失败与证据边界、P8 下一步计划。","自己掐表试讲一遍，控制在 8–10 分钟内。"], out:"docs/final_presentation.pptx（或 PDF）", ac:"能流畅回答“数据怎么防泄漏”“为什么淘汰某个高分突变”“哪些结论还不能下”。" },
+  { d:84, w:12, t:"终极验收与开启下一关", g:"庆祝自己走完完整闭环，并定好下一个进阶项目。", s:["把整个项目打包或推送到 GitHub 作为个人作品集。","新建 docs/next_project.md，把下一阶段目标定为从头结合蛋白设计（RFdiffusion + ProteinMPNN + Boltz-1 / BindCraft），只新增一条“骨架生成与界面设计”主线。"], out:"GitHub 仓库 / 归档包 与 docs/next_project.md", ac:"84 天全部绿灯打卡，你已经真正入门了 AI 蛋白质设计！" }
+];
+
+const LS_KEY = "ai_prot_design_84d_v2";
+const SYNC_KEY = "ai_prot_design_84d_sync_v1";
+const THEME_KEY = "ai_prot_design_84d_theme_v1";
+const IDB_NAME = "AIProteinDesign84DB";
+const IDB_STORE = "progress";
+
+let state = { done: {}, notes: {}, updatedAt: 0 };
+let syncCfg = { token: "", gistId: "" };
+let selectedWeek = 1;
+let statusFilter = "all";
+let searchQuery = "";
+let expandedDays = new Set([1]);
+let allExpanded = false;
+let cloudTimer = null;
+
+// --- IndexedDB dual persistence ---
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return resolve(null);
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+  });
+}
+
+async function idbWrite(val) {
+  try {
+    const db = await openIDB();
+    if (!db) return;
+    await new Promise(res => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(val, "main");
+      tx.oncomplete = res;
+      tx.onerror = res;
+    });
+  } catch (_) {}
+}
+
+async function idbRead() {
+  try {
+    const db = await openIDB();
+    if (!db) return null;
+    return await new Promise(res => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get("main");
+      req.onsuccess = () => res(req.result || null);
+      req.onerror = () => res(null);
+    });
+  } catch (_) { return null; }
+}
+
+function nowTimeStr() {
+  const d = new Date();
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.style.display = "none", 2400);
+}
+
+function setSaveStatus(text) {
+  document.getElementById("save-status").textContent = text;
+}
+
+function persistState(triggerCloud = true) {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+  idbWrite(state);
+  setSaveStatus(`🟢 已自动永久保存至本浏览器（${nowTimeStr()}）· 下次打开自动恢复`);
+  if (triggerCloud && syncCfg.token) {
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(() => pushToGist(true), 1200);
+  }
+}
+
+// --- GitHub Gist Cloud Sync (optional) ---
+async function pushToGist(silent = false) {
+  if (!syncCfg.token) return;
+  const payload = {
+    description: "AI Protein Design 84-Day Progress Backup",
+    public: false,
+    files: { "ai_protein_84day_progress.json": { content: JSON.stringify(state, null, 2) } }
+  };
+  const headers = {
+    "Authorization": `Bearer ${syncCfg.token}`,
+    "Accept": "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+  try {
+    let url = "https://api.github.com/gists";
+    let method = "POST";
+    if (syncCfg.gistId) {
+      url = `https://api.github.com/gists/${syncCfg.gistId}`;
+      method = "PATCH";
+    }
+    const resp = await fetch(url, { method, headers, body: JSON.stringify(payload) });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    if (!syncCfg.gistId && data.id) {
+      syncCfg.gistId = data.id;
+      localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+      document.getElementById("gh-gist-id").value = data.id;
+    }
+    document.getElementById("cloud-badge").textContent = `☁️ 已云同步 (${nowTimeStr()})`;
+    if (!silent) showToast("云端同步成功！换设备填相同 Gist ID 即可恢复");
+  } catch (e) {
+    document.getElementById("cloud-badge").textContent = "☁️ 云同步异常（本地已保存）";
+    if (!silent) showToast(`云同步失败：${e.message}`);
+  }
+}
+
+async function pullFromGist(silent = false) {
+  if (!syncCfg.token || !syncCfg.gistId) return false;
+  try {
+    const resp = await fetch(`https://api.github.com/gists/${syncCfg.gistId}`, {
+      headers: { "Authorization": `Bearer ${syncCfg.token}`, "Accept": "application/vnd.github+json" }
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const raw = data.files?.["ai_protein_84day_progress.json"]?.content;
+    if (raw) {
+      const remote = JSON.parse(raw);
+      if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+        state = { done: remote.done || {}, notes: remote.notes || {}, updatedAt: remote.updatedAt || Date.now() };
+        try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+        idbWrite(state);
+        renderAll();
+        if (!silent) showToast("已从云端拉取最新进度！");
+      }
+      document.getElementById("cloud-badge").textContent = `☁️ 云同步已连接`;
+      return true;
+    }
+  } catch (e) {
+    if (!silent) showToast(`拉取云端失败：${e.message}`);
+  }
+  return false;
+}
+
+// --- Theme ---
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+}
+const initTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+applyTheme(initTheme);
+
+document.getElementById("btn-theme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(cur);
+});
+
+// --- Rendering ---
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderProgress() {
+  const doneCount = DAYS.filter(x => state.done[x.d]).length;
+  const pct = Math.round((doneCount / DAYS.length) * 100);
+  document.getElementById("stat-pct").textContent = pct + "%";
+  document.getElementById("stat-count").textContent = `已完成 ${doneCount} / ${DAYS.length} 天`;
+  document.getElementById("overall-bar").style.width = pct + "%";
+
+  document.getElementById("week-heatmap").innerHTML = WEEKS.map(w => {
+    const wDays = DAYS.filter(x => x.w === w.id);
+    const wDone = wDays.filter(x => state.done[x.d]).length;
+    const fill = wDone === 7 ? "var(--success)" : (wDone > 0 ? "var(--primary)" : "transparent");
+    return `
+      <button class="hm-cell ${selectedWeek === w.id ? 'active' : ''}" onclick="selectWeek(${w.id})" title="${w.title} (${wDone}/7)">
+        <div class="hm-top"><span>W${pad2(w.id)}</span><span>${wDone}/7</span></div>
+        <div class="hm-bar"><div class="hm-bar-fill" style="width:${Math.round(wDone/7*100)}%;background:${fill}"></div></div>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderWeekTabs() {
+  const wrap = document.getElementById("week-tabs");
+  const allBtn = `<button class="btn ${selectedWeek === 0 ? 'btn-primary' : ''}" onclick="selectWeek(0)">全部 84 天</button>`;
+  const wBtns = WEEKS.map(w => `<button class="btn ${selectedWeek === w.id ? 'btn-primary' : ''}" onclick="selectWeek(${w.id})">第 ${w.id} 周</button>`).join("");
+  wrap.innerHTML = allBtn + wBtns;
+
+  document.querySelectorAll(".status-btn").forEach(b => {
+    b.className = "btn status-btn" + (b.dataset.status === statusFilter ? " btn-primary" : "");
+  });
+}
+
+function renderBanner() {
+  const b = document.getElementById("week-banner");
+  if (selectedWeek === 0) { b.classList.add("hidden"); return; }
+  b.classList.remove("hidden");
+  const w = WEEKS.find(x => x.id === selectedWeek);
+  const wDays = DAYS.filter(x => x.w === selectedWeek);
+  const wDone = wDays.filter(x => state.done[x.d]).length;
+  document.getElementById("week-banner-title").textContent = w.title;
+  document.getElementById("week-banner-sub").textContent = `Day ${pad2(wDays[0].d)} – Day ${pad2(wDays[6].d)} · 本周进度 ${wDone} / 7 天`;
+  document.getElementById("btn-week-check").textContent = wDone === 7 ? "取消本周完成标记" : "本周 7 天全部标记完成";
+}
+
+function renderDays() {
+  const q = searchQuery.trim().toLowerCase();
+  const list = DAYS.filter(item => {
+    if (selectedWeek !== 0 && item.w !== selectedWeek) return false;
+    const isDone = !!state.done[item.d];
+    if (statusFilter === "done" && !isDone) return false;
+    if (statusFilter === "todo" && isDone) return false;
+    if (q) {
+      const hay = `day ${pad2(item.d)} ${item.t} ${item.g} ${item.s.join(" ")} ${item.out} ${item.ac} ${state.notes[item.d] || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const el = document.getElementById("days-container");
+  if (!list.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px">当前筛选条件下没有匹配的任务。</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(item => {
+    const doneVal = state.done[item.d];
+    const isDone = !!doneVal;
+    const doneDate = typeof doneVal === "string" ? doneVal : "";
+    const isOpen = allExpanded || expandedDays.has(item.d);
+    const note = state.notes[item.d] || "";
+    const isReview = item.d % 7 === 0;
+    return `
+      <article id="day-card-${item.d}" class="day-card ${isDone ? 'done' : ''}">
+        <div class="day-head">
+          <input class="day-check" type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone(${item.d})" aria-label="完成 Day ${pad2(item.d)}" />
+          <div class="day-main" onclick="toggleExpand(${item.d})">
+            <div class="badge-row" style="margin-bottom:2px">
+              <span class="pill" style="font-family:monospace">Day ${pad2(item.d)}</span>
+              ${isReview ? '<span class="pill pill-warn">周验收</span>' : ''}
+              ${isDone ? `<span class="pill pill-success">✓ 已完成${doneDate ? ' · ' + doneDate : ''}</span>` : ''}
+              ${note ? '<span style="font-size:12px;color:var(--muted)">📝 有笔记</span>' : ''}
+            </div>
+            <h3 class="day-title">${escapeHtml(item.t)}</h3>
+            <p class="day-goal"><strong>大白话目标：</strong>${escapeHtml(item.g)}</p>
+          </div>
+          <button class="btn btn-sm" onclick="toggleExpand(${item.d})">${isOpen ? "收起 ▲" : "详情 ▼"}</button>
+        </div>
+        ${isOpen ? `
+          <div class="day-body">
+            <div class="steps-box">
+              <div style="font-size:12px;font-weight:700;color:var(--muted)">保姆级步骤</div>
+              <ol>${item.s.map(st => `<li>${escapeHtml(st)}</li>`).join("")}</ol>
+            </div>
+            <div class="info-grid">
+              <div class="info-cell">
+                <div class="info-label">交付物</div>
+                <div class="code-text">${escapeHtml(item.out)}</div>
+              </div>
+              <div class="info-cell">
+                <div class="info-label">怎样算完成（验收标准）</div>
+                <div style="font-size:13px">${escapeHtml(item.ac)}</div>
+              </div>
+            </div>
+            <div>
+              <div class="note-header">
+                <label style="font-size:12px;font-weight:600;color:var(--muted)" for="note-${item.d}">个人学习 / 排错笔记（输入即自动保存）</label>
+                <button class="btn btn-sm" onclick="copyPrompt(${item.d})">📋 复制当日任务给 AI 辅助</button>
+              </div>
+              <textarea id="note-${item.d}" class="note-area" oninput="updateNote(${item.d}, this.value)" placeholder="记录今天跑通的命令、PDB 编号、PyMOL 观察或报错解法...">${escapeHtml(note)}</textarea>
+            </div>
+          </div>
+        ` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+window.selectWeek = function(w) {
+  selectedWeek = w;
+  allExpanded = false;
+  if (w > 0) {
+    const first = DAYS.find(x => x.w === w && !state.done[x.d]) || DAYS.find(x => x.w === w);
+    if (first) expandedDays.add(first.d);
+  }
+  renderAll();
+};
+
+window.toggleDone = function(d) {
+  if (state.done[d]) delete state.done[d];
+  else state.done[d] = todayStr();
+  persistState(true);
+  renderAll();
+  showToast(state.done[d] ? `Day ${pad2(d)} 已打卡完成并保存！` : `已取消 Day ${pad2(d)} 完成标记`);
+};
+
+window.toggleExpand = function(d) {
+  if (allExpanded) { allExpanded = false; expandedDays = new Set([d]); }
+  else if (expandedDays.has(d)) expandedDays.delete(d);
+  else expandedDays.add(d);
+  renderDays();
+};
+
+let noteTimer = null;
+window.updateNote = function(d, val) {
+  if (val.trim()) state.notes[d] = val;
+  else delete state.notes[d];
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => persistState(true), 350);
+};
+
+window.copyPrompt = function(d) {
+  const item = DAYS.find(x => x.d === d);
+  const w = WEEKS.find(x => x.id === item.w);
+  const text = `请帮我完成《AI 蛋白质设计 84 天实战计划》的 ${w.title} - Day ${pad2(d)}：${item.t}\n目标：${item.g}\n具体步骤：\n${item.s.map((s,i)=>`${i+1}. ${s}`).join("\n")}\n预期交付物：${item.out}\n验收标准：${item.ac}`;
+  navigator.clipboard.writeText(text).then(() => showToast(`已复制 Day ${pad2(d)} 任务提示词！`)).catch(() => showToast("复制失败，请手动复制"));
+};
+
+document.getElementById("search-input").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  if (searchQuery.trim() && selectedWeek !== 0) selectedWeek = 0;
+  renderAll();
+});
+
+document.querySelectorAll(".status-btn").forEach(b => b.addEventListener("click", () => { statusFilter = b.dataset.status; renderAll(); }));
+document.getElementById("btn-expand-all").addEventListener("click", () => { allExpanded = !allExpanded; renderDays(); });
+
+document.getElementById("btn-week-check").addEventListener("click", () => {
+  if (selectedWeek === 0) return;
+  const wDays = DAYS.filter(x => x.w === selectedWeek);
+  const allDone = wDays.every(x => state.done[x.d]);
+  const td = todayStr();
+  wDays.forEach(x => { if (allDone) delete state.done[x.d]; else state.done[x.d] = td; });
+  persistState(true);
+  renderAll();
+  showToast(allDone ? `已重置第 ${selectedWeek} 周进度` : `第 ${selectedWeek} 周已全部打卡保存！`);
+});
+
+document.getElementById("btn-next-todo").addEventListener("click", () => {
+  const next = DAYS.find(x => !state.done[x.d]);
+  if (!next) { showToast("🎉 恭喜！全部 84 天任务已圆满完成！"); return; }
+  selectedWeek = next.w; statusFilter = "all"; searchQuery = "";
+  document.getElementById("search-input").value = "";
+  expandedDays = new Set([next.d]); allExpanded = false;
+  renderAll();
+  setTimeout(() => document.getElementById(`day-card-${next.d}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+});
+
+document.getElementById("btn-export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ai_protein_design_84day_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("进度备份 JSON 已导出！");
+});
+
+document.getElementById("input-import").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      state = { done: p.done || {}, notes: p.notes || {}, updatedAt: Date.now() };
+      persistState(true);
+      renderAll();
+      showToast("进度导入并保存成功！");
+    } catch (_) { showToast("JSON 格式无效"); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+});
+
+// Sync Modal handlers
+const modal = document.getElementById("sync-modal");
+document.getElementById("btn-sync-modal").addEventListener("click", () => {
+  document.getElementById("gh-token").value = syncCfg.token || "";
+  document.getElementById("gh-gist-id").value = syncCfg.gistId || "";
+  modal.classList.add("open");
+});
+document.getElementById("btn-sync-close").addEventListener("click", () => modal.classList.remove("open"));
+modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+document.getElementById("btn-sync-clear").addEventListener("click", () => {
+  syncCfg = { token: "", gistId: "" };
+  localStorage.removeItem(SYNC_KEY);
+  document.getElementById("gh-token").value = "";
+  document.getElementById("gh-gist-id").value = "";
+  document.getElementById("cloud-badge").textContent = "本地持久模式";
+  showToast("已清除云同步配置（本地进度保留）");
+});
+document.getElementById("btn-sync-now").addEventListener("click", async () => {
+  const tok = document.getElementById("gh-token").value.trim();
+  const gid = document.getElementById("gh-gist-id").value.trim();
+  if (!tok) { showToast("请先填写 GitHub Token"); return; }
+  syncCfg = { token: tok, gistId: gid };
+  localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+  modal.classList.remove("open");
+  if (gid) await pullFromGist(false);
+  await pushToGist(false);
+});
+
+function renderAll() {
+  renderProgress();
+  renderWeekTabs();
+  renderBanner();
+  renderDays();
+}
+
+// --- Boot: hydrate from localStorage + IndexedDB (pick newest) + optional Gist ---
+(async function boot() {
+  try {
+    const ls = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (ls && typeof ls === "object") state = { done: ls.done || {}, notes: ls.notes || {}, updatedAt: ls.updatedAt || 0 };
+  } catch (_) {}
+
+  const idbVal = await idbRead();
+  if (idbVal && (idbVal.updatedAt || 0) > (state.updatedAt || 0)) {
+    state = { done: idbVal.done || {}, notes: idbVal.notes || {}, updatedAt: idbVal.updatedAt || 0 };
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  try {
+    const sc = JSON.parse(localStorage.getItem(SYNC_KEY) || "null");
+    if (sc && sc.token) {
+      syncCfg = sc;
+      document.getElementById("cloud-badge").textContent = "☁️ 正在检查云端进度...";
+    }
+  } catch (_) {}
+
+  // Jump automatically to the week of the first unfinished day!
+  const firstTodo = DAYS.find(x => !state.done[x.d]);
+  if (firstTodo) {
+    selectedWeek = firstTodo.w;
+    expandedDays = new Set([firstTodo.d]);
+  }
+  renderAll();
+  if (syncCfg.token && syncCfg.gistId) pullFromGist(true);
+})();
+</script>
+</body>
+</html>
